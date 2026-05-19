@@ -81,7 +81,7 @@ internal class NotificationEndPointClient(
                 }
 
                 else -> {
-                    val errorResponse = response.body<GenericErrorResponseTO>()
+                    val errorResponse = response.errorResponseOrFallback()
                     throw NotificationFailed(errorResponse.error, errorResponse.errorDescription)
                 }
             }
