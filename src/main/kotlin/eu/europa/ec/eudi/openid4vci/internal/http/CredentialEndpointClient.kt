@@ -121,7 +121,7 @@ internal class CredentialEndpointClient(
                 }
 
                 else -> {
-                    val error = response.body<GenericErrorResponseTO>().toIssuanceError()
+                    val error = response.errorResponseOrFallback().toIssuanceError()
                     SubmissionOutcomeInternal.Failed(error) to updatedResourceServerDpopNonce
                 }
             }

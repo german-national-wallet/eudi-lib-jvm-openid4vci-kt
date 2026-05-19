@@ -19,7 +19,6 @@ import com.nimbusds.jose.jwk.Curve
 import eu.europa.ec.eudi.openid4vci.CryptoGenerator.jwtProofWithKeyAttestationSpec
 import eu.europa.ec.eudi.openid4vci.internal.http.NotificationEventTO
 import eu.europa.ec.eudi.openid4vci.internal.http.NotificationTO
-import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.client.engine.mock.*
 import io.ktor.http.*
 import io.ktor.http.content.*
@@ -235,7 +234,7 @@ class IssuanceNotificationTest {
         }
 
     @Test
-    fun `when notification fails with status other than 401 parse error is propagated`() =
+    fun `when notification fails with status other than 401 and no error body the http status is reported`() =
         runTest {
             val httpClient =
                 mockedHttpClient(
@@ -260,15 +259,17 @@ class IssuanceNotificationTest {
                     httpClient = httpClient,
                 )
             with(issuer) {
-                assertFailsWith<NoTransformationFoundException> {
-                    authorizedRequest
-                        .notify(
-                            CredentialIssuanceEvent.Accepted(
-                                id = NotificationId("123456"),
-                                description = "Credential received and validated",
-                            ),
-                        ).getOrThrow()
-                }
+                val failure =
+                    assertFailsWith<CredentialIssuanceError.NotificationFailed> {
+                        authorizedRequest
+                            .notify(
+                                CredentialIssuanceEvent.Accepted(
+                                    id = NotificationId("123456"),
+                                    description = "Credential received and validated",
+                                ),
+                            ).getOrThrow()
+                    }
+                assertEquals("http_502", failure.error)
             }
         }
 }
