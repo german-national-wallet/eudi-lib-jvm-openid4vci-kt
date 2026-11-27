@@ -235,23 +235,26 @@ internal class TokenEndpointClient(
             retriedAbcaChallenge: Boolean,
             retriedDPoPNonce: Boolean,
         ): Pair<TokenResponseTO, Nonce?> {
-            val (abcaChallenge, dpopNonce) =
-                getAbcaChallengeAndDPoPNonce(
-                    existingAbcaChallenge = existingAbcaChallenge,
-                    existingDpopNonce = existingDpopNonce,
-                )
-            val clientAttestation =
-                provisionedClientAttestation()?.generateClientAttestation(
-                    clock,
-                    clientId,
-                    authServerId.value,
-                    abcaChallenge,
-                )
-            val dpopProof =
-                dPoPJwtFactory()
-                    ?.createDPoPJwt(Htm.POST, tokenEndpoint.value, null, dpopNonce)
-                    ?.getOrThrow()
-                    ?.serialize()
+            val (abcaChallenge, dpopNonce) = getAbcaChallengeAndDPoPNonce(
+                existingAbcaChallenge = existingAbcaChallenge,
+                existingDpopNonce = existingDpopNonce,
+            )
+            val clientAttestation = provisionedClientAttestation()?.generateClientAttestation(
+                clock,
+                clientId,
+                authServerId.value,
+                abcaChallenge,
+            )
+            val dpopProof = dPoPJwtFactory()?.createDPoPJwt(
+                htm = Htm.POST,
+                htu = tokenEndpoint.value,
+                accessToken = null,
+                nonce = dpopNonce,
+                includeKeyAttestation = dpopNonce != null &&
+                    params[TokenEndpointForm.GRANT_TYPE_PARAM] == TokenEndpointForm.AUTHORIZATION_CODE_GRANT,
+            )
+                ?.getOrThrow()
+                ?.serialize()
 
             val response =
                 run {

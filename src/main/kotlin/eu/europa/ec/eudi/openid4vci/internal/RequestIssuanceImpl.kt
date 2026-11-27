@@ -346,11 +346,10 @@ internal class RequestIssuanceImpl(
         selectedReusePolicy: EudiReusePolicy?,
         cNonce: Nonce?,
     ): Proof.Attestation {
-        val keyAttestationJwt =
-            proofSpecification.attestationProvider(
-                cNonce,
-                proofRequirement.keyAttestationRequirement.preferredKeyStorageStatusPeriod,
-            )
+        val keyAttestationJwt = proofSpecification.attestationProvider(
+            cNonce,
+            proofRequirement.keyAttestationRequirement?.preferredKeyStorageStatusPeriod,
+        )
         keyAttestationJwt.ensureKeyAttestationJwtAlgIsSupported(proofRequirement)
         keyAttestationJwt.attestedKeys.assertMatchesBatchIssuanceBatchSize(selectedReusePolicy)
         return Proof.Attestation(keyAttestationJwt)
@@ -551,7 +550,8 @@ internal sealed interface SubmissionOutcomeInternal {
         }
 }
 
-private fun ProofsConfig.ensureCompatibleWith(issuerSupportedProofTypes: ProofTypesSupported) {
+// internal instead of private to allow unit testing
+internal fun ProofsConfig.ensureCompatibleWith(issuerSupportedProofTypes: ProofTypesSupported) {
     when (issuerSupportedProofTypes) {
         ProofTypesSupported.Empty -> {
             require(isNoProofSupported) { "Wallet doesn't support attestations that require no proofs" }
