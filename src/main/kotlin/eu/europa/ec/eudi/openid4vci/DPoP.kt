@@ -93,6 +93,8 @@ class DPoPJwtFactory(
                 customizeHeader = { key -> dpopJwtHeader(key) },
             ).sign(claimsToSign)
         }
+        SignedJWT.parse(signedJwt)
+    }
 
     private fun JsonObjectBuilder.dpopJwtHeader(jwk: JWK) {
         put("typ", NimbusDPoPProofFactory.TYPE.type)
