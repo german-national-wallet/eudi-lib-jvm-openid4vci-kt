@@ -33,6 +33,7 @@ internal data class TokenResponse(
     val refreshToken: RefreshToken?,
     val authorizationDetails: Map<CredentialConfigurationIdentifier, List<CredentialIdentifier>> = emptyMap(),
     val timestamp: Instant,
+    val additionalClaims: String? = null,
 )
 
 internal class AuthorizeIssuanceImpl(
@@ -150,6 +151,7 @@ internal class AuthorizeIssuanceImpl(
             authorizationServerDpopNonce = newDpopNonce,
             resourceServerDpopNonce = null,
             grant = Grant.AuthorizationCode,
+            additionalTokenResponseClaims = tokenResponse.additionalClaims,
         )
     }
 
@@ -187,6 +189,7 @@ internal class AuthorizeIssuanceImpl(
                 authorizationServerDpopNonce = newDpopNonce,
                 resourceServerDpopNonce = null,
                 grant = Grant.PreAuthorizedCodeGrant,
+                additionalTokenResponseClaims = tokenResponse.additionalClaims,
             )
         }
 }
