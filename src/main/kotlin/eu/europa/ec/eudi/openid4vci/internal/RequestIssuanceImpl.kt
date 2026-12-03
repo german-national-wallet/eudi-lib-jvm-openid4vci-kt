@@ -348,11 +348,10 @@ internal class RequestIssuanceImpl(
         selectedReusePolicy: EudiReusePolicy?,
         cNonce: Nonce?,
     ): Proof.Attestation {
-        val keyAttestationJwt =
-            proofSpecification.attestationProvider(
-                cNonce,
-                proofRequirement.keyAttestationRequirement.preferredKeyStorageStatusPeriod,
-            )
+        val keyAttestationJwt = proofSpecification.attestationProvider(
+            cNonce,
+            proofRequirement.keyAttestationRequirement?.preferredKeyStorageStatusPeriod,
+        )
         keyAttestationJwt.ensureKeyAttestationJwtAlgIsSupported(proofRequirement)
         keyAttestationJwt.attestedKeys.assertMatchesBatchIssuanceBatchSize(selectedReusePolicy)
         return Proof.Attestation(keyAttestationJwt)

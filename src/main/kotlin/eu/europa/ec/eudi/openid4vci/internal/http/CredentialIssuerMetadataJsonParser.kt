@@ -709,9 +709,9 @@ private fun proofTypeMeta(
             ProofTypeMeta.Jwt(algorithms, keyAttestationRequirement)
         }
 
-        "attestation" if meta.keyAttestationRequirement != null -> {
+        "attestation" -> {
             val algorithms = meta.algorithms.map { JWSAlgorithm.parse(it) }
-            val keyAttestationRequirement = meta.keyAttestationRequirement.toDomain()
+            val keyAttestationRequirement = meta.keyAttestationRequirement?.toDomain()
             ProofTypeMeta.Attestation(algorithms, keyAttestationRequirement)
         }
 
